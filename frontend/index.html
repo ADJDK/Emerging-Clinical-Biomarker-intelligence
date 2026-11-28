@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zenix Bio · Biomarker Intelligence</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    body {
+      background-color: #fafaf9;
+      color: #18181b;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- Left Domain Sidebar -->
+      <aside class="lg:col-span-3 bg-white border border-stone-200 rounded-2xl p-5 shadow-xs space-y-4">
+        <div class="border-b border-stone-100 pb-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-700">ZenixBio</div>
+          <p class="text-xs text-stone-500 mt-0.5">Filter by therapeutic domain</p>
+        </div>
+        <nav id="domainFilterList" class="space-y-1 text-sm"></nav>
+      </aside>
+
+      <!-- Main Content Column -->
+      <main class="lg:col-span-9 space-y-6">
+
+        <!-- Hero Header -->
+        <section class="bg-white border border-stone-200 rounded-2xl p-6 shadow-xs">
+          <p class="text-xs font-medium text-stone-500 uppercase tracking-wider">Zenix Bio Biomarker Intelligence</p>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 mt-1">
+            Emerging clinical biomarker intelligence
+          </h1>
+          <p class="text-sm text-stone-600 mt-2 max-w-3xl leading-relaxed">
+            Fourteen biomarker areas across five therapeutic domains, scored on trial velocity, sponsor backing,
+            pipeline maturity, global reach and publication growth. Data from ClinicalTrials.gov and Europe PMC.
+          </p>
+
+          <!-- 4 KPI Cards -->
+          <div class="grid grid-cols-2 xl:grid-cols-4 gap-3.5 mt-6">
+            <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-4">
+              <div class="text-xs text-stone-500">Biomarker areas tracked</div>
+              <div id="kpiTracked" class="text-2xl font-bold text-stone-900 mt-1">—</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-4">
+              <div class="text-xs text-stone-500">Global clinical trials</div>
+              <div id="kpiTrials" class="text-2xl font-bold text-stone-900 mt-1">—</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-4">
+              <div class="text-xs text-stone-500">Highest momentum</div>
+              <div id="kpiTopBm" class="text-base font-bold text-stone-900 mt-1.5 truncate">—</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-4">
+              <div class="text-xs text-stone-500">Leading therapeutic area</div>
+              <div id="kpiTopArea" class="text-base font-bold text-emerald-800 mt-1.5 truncate">—</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Biomarker Intelligence Index Ranking -->
+        <section class="bg-white border border-stone-200 rounded-2xl p-6 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 border-b border-stone-100 pb-3">
+            <div>
+              <h2 class="text-lg font-semibold text-stone-900">Biomarker Intelligence Index</h2>
+              <p class="text-xs text-stone-500">
+                Score out of 100. The bar beside each name shows trial phases, early to late.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] text-stone-500">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-sky-500"></span>Phase 1</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-500"></span>Phase 2</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-600"></span>Phase 3/4</span>
+            </div>
+          </div>
+          <div id="rankingList" class="divide-y divide-stone-100"></div>
+        </section>
+
+        <!-- Selected Biomarker Deep-Dive Card -->
+        <section id="detailSection" class="bg-white border border-stone-200 rounded-2xl p-6 shadow-xs space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-stone-100 pb-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="detailQuadrant" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-800 border border-violet-200">
+                  —
+                </span>
+                <span id="detailReadiness" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700">
+                  —
+                </span>
+              </div>
+              <h2 id="detailName" class="text-2xl font-bold text-stone-900 mt-2">—</h2>
+              <p id="detailArea" class="text-xs text-stone-500">—</p>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-right">
+              <div class="text-[11px] uppercase tracking-wider text-stone-500">BII Score</div>
+              <div id="detailScore" class="text-2xl font-bold text-stone-900">—</div>
+            </div>
+          </div>
+
+          <!-- 6 Key Metric Tiles -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="bg-stone-50 border border-stone-200/70 rounded-xl p-3">
+              <div class="text-[11px] text-stone-500">Trials</div>
+              <div id="mTrials" class="text-lg font-bold text-stone-900 mt-0.5">—</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200/70 rounded-xl p-3">
+              <div class="text-[11px] text-stone-500">Phase 2–4</div>
+              <div id="mLate" class="text-lg font-bold text-stone-900 mt-0.5">—</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200/70 rounded-xl p-3">
+              <div class="text-[11px] text-stone-500">Active</div>
+              <div id="mActive" class="text-lg font-bold text-stone-900 mt-0.5">—</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200/70 rounded-xl p-3">
+              <div class="text-[11px] text-stone-500">Industry</div>
+              <div id="mIndustry" class="text-lg font-bold text-stone-900 mt-0.5">—</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200/70 rounded-xl p-3">
+              <div class="text-[11px] text-stone-500">Countries</div>
+              <div id="mCountries" class="text-lg font-bold text-stone-900 mt-0.5">—</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200/70 rounded-xl p-3">
+              <div class="text-[11px] text-stone-500">Pub. growth</div>
+              <div id="mGrowth" class="text-lg font-bold text-emerald-700 mt-0.5">—</div>
+            </div>
+          </div>
+
+          <!-- Agent Summary & Notes -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-stone-50/80 border border-stone-200/70 rounded-xl p-4 space-y-2">
+              <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">Summary</div>
+              <p id="detailSummary" class="text-stone-800 leading-relaxed">—</p>
+            </div>
+            <div class="bg-stone-50/80 border border-stone-200/70 rounded-xl p-4 space-y-2 text-xs">
+              <div>
+                <span class="font-semibold text-stone-800">Key bottleneck:</span>
+                <span id="detailBottleneck" class="text-stone-600">—</span>
+              </div>
+              <div>
+                <span class="font-semibold text-stone-800">Outlook:</span>
+                <span id="detailOutlook" class="text-stone-600">—</span>
+              </div>
+              <div class="pt-1 border-t border-stone-200/70 text-stone-500">
+                <span class="font-semibold text-stone-700">Confidence:</span>
+                <span id="detailConfidence">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- NCT Trials Audit Table -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-500">Clinical Trial Records</h3>
+              <span class="text-[11px] text-stone-400">Links open ClinicalTrials.gov</span>
+            </div>
+            <div class="overflow-x-auto border border-stone-200 rounded-xl">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-stone-50 text-stone-500 border-b border-stone-200">
+                  <tr>
+                    <th class="py-2.5 px-3.5 font-semibold">NCT record</th>
+                    <th class="py-2.5 px-3.5 font-semibold">Sponsor</th>
+                    <th class="py-2.5 px-3.5 font-semibold">Phase</th>
+                    <th class="py-2.5 px-3.5 font-semibold">Study title</th>
+                  </tr>
+                </thead>
+                <tbody id="trialsTbody" class="divide-y divide-stone-100 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quadrant Scatter Plot -->
+        <section class="bg-white border border-stone-200 rounded-2xl p-6 shadow-xs space-y-3">
+          <div>
+            <h2 class="text-lg font-semibold text-stone-900">Late-stage share vs. publication growth</h2>
+            <p class="text-xs text-stone-500">
+              Right of centre means a mature pipeline. Higher means faster-growing research.
+            </p>
+          </div>
+          <div id="quadrantPlot" class="w-full h-[430px]"></div>
+        </section>
+
+        <!-- Therapeutic Areas Table -->
+        <section class="bg-white border border-stone-200 rounded-2xl p-6 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-semibold text-stone-900">Therapeutic areas</h2>
+              <p class="text-xs text-stone-500">Click a row to filter the page.</p>
+            </div>
+            <button id="resetAreaBtn" class="text-xs font-medium text-emerald-700 hover:underline hidden">
+              Show all areas
+            </button>
+          </div>
+          <div class="overflow-x-auto border border-stone-200 rounded-xl">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-stone-50 text-xs text-stone-500 border-b border-stone-200">
+                <tr>
+                  <th class="py-2.5 px-4 font-semibold">Area</th>
+                  <th class="py-2.5 px-4 font-semibold">Trials</th>
+                  <th class="py-2.5 px-4 font-semibold">Avg BII</th>
+                </tr>
+              </thead>
+              <tbody id="areaTbody" class="divide-y divide-stone-100 bg-white"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Ask the Copilot -->
+        <section class="bg-white border border-stone-200 rounded-2xl p-6 shadow-xs space-y-4">
+          <div>
+            <h2 class="text-lg font-semibold text-stone-900">Ask the copilot</h2>
+            <p class="text-xs text-stone-500">
+              Answers come only from the dataset above. Wired to <code class="text-stone-700">POST /api/ask</code>.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-q="Which biomarker leads?" class="chip-btn text-xs px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
+              Which biomarker leads?
+            </button>
+            <button type="button" data-q="Compare ctDNA and TMB" class="chip-btn text-xs px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
+              Compare ctDNA and TMB
+            </button>
+            <button type="button" data-q="Which area leads?" class="chip-btn text-xs px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
+              Which area leads?
+            </button>
+            <button type="button" data-q="Fastest publication growth" class="chip-btn text-xs px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
+              Fastest publication growth
+            </button>
+          </div>
+
+          <form id="copilotForm" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="copilotInput" type="text" placeholder="Ask a question about biomarker scores, trials, or growth..."
+              class="flex-1 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-sm text-stone-900 focus:outline-none focus:border-emerald-600" />
+            <button type="submit" class="px-5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-medium transition">
+              Ask
+            </button>
+          </form>
+
+          <div id="copilotOutput" class="bg-stone-50 border border-stone-200 rounded-xl p-4 text-sm text-stone-700 whitespace-pre-line">
+            Select a prompt chip or type a question to query your biomarker dataset.
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let allBiomarkers = [];
+    let allAreas = [];
+    let selectedDomain = "All domains";
+    let selectedBmId = null;
+
+    const fmtNum = (n) => Number(n || 0).toLocaleString();
+    const fmtGrowth = (g) => `${Number(g || 0) >= 0 ? "+" : ""}${Number(g || 0)}%`;
+
+    function getPhaseSegments(phases = {}) {
+      const p1 = Number(phases.PHASE1 || 0) + Number(phases.EARLY_PHASE1 || 0);
+      const p2 = Number(phases.PHASE2 || 0);
+      const p34 = Number(phases.PHASE3 || 0) + Number(phases.PHASE4 || 0);
+      const total = Math.max(p1 + p2 + p34, 1);
+      return {
+        p1Pct: Math.round((p1 / total) * 100),
+        p2Pct: Math.round((p2 / total) * 100),
+        p34Pct: Math.round((p34 / total) * 100),
+      };
+    }
+
+    function filteredBiomarkers() {
+      if (selectedDomain === "All domains") return allBiomarkers;
+      return allBiomarkers.filter((b) => b.area === selectedDomain);
+    }
+
+    function renderDomainSidebar() {
+      const container = document.getElementById("domainFilterList");
+      const counts = {};
+      for (const b of allBiomarkers) {
+        counts[b.area] = (counts[b.area] || 0) + 1;
+      }
+      const entries = [["All domains", allBiomarkers.length], ...Object.entries(counts)];
+      container.innerHTML = entries.map(([label, count]) => {
+        const active = selectedDomain === label;
+        return `
+          <button type="button" data-domain="${label}"
+            class="domain-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition ${
+              active
+                ? "bg-stone-900 text-white font-medium"
+                : "text-stone-700 hover:bg-stone-100"
+            }">
+            <span class="truncate pr-2">${label}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full ${
+              active ? "bg-stone-700 text-stone-100" : "bg-stone-100 text-stone-600"
+            }">${count}</span>
+          </button>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".domain-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedDomain = btn.dataset.domain;
+          const list = filteredBiomarkers();
+          if (list.length && !list.some((x) => x.id === selectedBmId)) {
+            selectedBmId = list[0].id;
+          }
+          renderAll();
+        });
+      });
+    }
+
+    function renderKPIs(list) {
+      const totalTrials = list.reduce((acc, b) => acc + Number(b.total_trials || 0), 0);
+      const topBm = list.length ? list[0].name : "N/A";
+
+      const areaMap = {};
+      for (const b of list) {
+        if (!areaMap[b.area]) areaMap[b.area] = [];
+        areaMap[b.area].push(Number(b.momentum_score || 0));
+      }
+      let bestArea = "N/A";
+      let bestAvg = -1;
+      for (const [area, scores] of Object.entries(areaMap)) {
+        const avg = scores.reduce((a, c) => a + c, 0) / scores.length;
+        if (avg > bestAvg) {
+          bestAvg = avg;
+          bestArea = area;
+        }
+      }
+
+      document.getElementById("kpiTracked").textContent = list.length;
+      document.getElementById("kpiTrials").textContent = fmtNum(totalTrials);
+      document.getElementById("kpiTopBm").textContent = topBm;
+      document.getElementById("kpiTopArea").textContent = bestArea;
+    }
+
+    function renderRanking(list) {
+      const container = document.getElementById("rankingList");
+      if (!list.length) {
+        container.innerHTML = `<p class="py-4 text-sm text-stone-500">No biomarkers in this domain.</p>`;
+        return;
+      }
+      container.innerHTML = list.map((b, idx) => {
+        const seg = getPhaseSegments(b.phases);
+        const isSelected = b.id === selectedBmId;
+        return `
+          <div data-id="${b.id}"
+            class="rank-row flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 px-3 -mx-3 rounded-xl cursor-pointer transition ${
+              isSelected ? "bg-emerald-50/70 ring-1 ring-emerald-200" : "hover:bg-stone-50"
+            }">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-6 text-xs font-semibold text-stone-400 tabular-nums">${idx + 1}</span>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-stone-900 truncate">${b.name}</div>
+                <div class="text-xs text-stone-500">${b.area}</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4 shrink-0">
+              <div class="w-28 h-2.5 bg-stone-100 rounded-full overflow-hidden flex" title="Phase 1: ${seg.p1Pct}% | Phase 2: ${seg.p2Pct}% | Phase 3-4: ${seg.p34Pct}%">
+                <div style="width:${seg.p1Pct}%" class="bg-sky-500 h-full"></div>
+                <div style="width:${seg.p2Pct}%" class="bg-amber-500 h-full"></div>
+                <div style="width:${seg.p34Pct}%" class="bg-emerald-600 h-full"></div>
+              </div>
+              <span class="w-9 text-right text-sm font-bold text-stone-900 tabular-nums">${Math.round(b.momentum_score || 0)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".rank-row").forEach((row) => {
+        row.addEventListener("click", () => {
+          selectedBmId = row.dataset.id;
+          renderRanking(filteredBiomarkers());
+          renderDetail();
+        });
+      });
+    }
+
+    async function renderTrialsTable(bmId) {
+      const tbody = document.getElementById("trialsTbody");
+      tbody.innerHTML = `<tr><td colspan="4" class="py-3 px-3.5 text-stone-400">Loading trials...</td></tr>`;
+      try {
+        const res = await fetch(`/api/biomarkers/${bmId}/trials?limit=8`);
+        const json = await res.json();
+        const rows = json.trials || [];
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="4" class="py-3 px-3.5 text-stone-400">No sampled NCT records available.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = rows.map((t) => `
+          <tr class="hover:bg-stone-50/70">
+            <td class="py-2.5 px-3.5 font-mono">
+              <a href="https://clinicaltrials.gov/study/${t.nct_id}" target="_blank" rel="noopener noreferrer"
+                 class="text-emerald-700 hover:underline font-medium">${t.nct_id}</a>
+            </td>
+            <td class="py-2.5 px-3.5 text-stone-700">${t.sponsor || "—"} <span class="text-stone-400">(${t.sponsor_class || ""})</span></td>
+            <td class="py-2.5 px-3.5 text-stone-600">${t.phase || "N/A"}</td>
+            <td class="py-2.5 px-3.5 text-stone-800">${t.title || ""}</td>
+          </tr>
+        `).join("");
+      } catch {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-3 px-3.5 text-stone-400">Connect backend to load live NCT records.</td></tr>`;
+      }
+    }
+
+    function renderDetail() {
+      const list = filteredBiomarkers();
+      const bm = list.find((x) => x.id === selectedBmId) || list[0];
+      if (!bm) return;
+      selectedBmId = bm.id;
+
+      const rep = bm.report || {};
+      document.getElementById("detailQuadrant").textContent = bm.quadrant || "Biomarker Profile";
+      document.getElementById("detailReadiness").textContent = rep.clinical_readiness || "Clinical Assessment";
+      document.getElementById("detailName").textContent = bm.name;
+      document.getElementById("detailArea").textContent = bm.area;
+      document.getElementById("detailScore").textContent = Math.round(bm.momentum_score || 0);
+
+      document.getElementById("mTrials").textContent = fmtNum(bm.total_trials);
+      document.getElementById("mLate").textContent = `${Math.round(bm.late_stage_pct || 0)}%`;
+      document.getElementById("mActive").textContent = fmtNum(bm.recruiting_trials);
+      document.getElementById("mIndustry").textContent = `${Math.round(bm.industry_pct || 0)}%`;
+      document.getElementById("mCountries").textContent = fmtNum(bm.country_count);
+      document.getElementById("mGrowth").textContent = fmtGrowth(bm.pub_growth_pct);
+
+      document.getElementById("detailSummary").textContent = rep.executive_summary || "No summary generated yet.";
+      document.getElementById("detailBottleneck").textContent = rep.key_bottleneck || "N/A";
+      document.getElementById("detailOutlook").textContent = rep.future_outlook || "N/A";
+      document.getElementById("detailConfidence").textContent =
+        rep.confidence_note || `Based on ${bm.sampled_trials || 0} sampled ClinicalTrials.gov studies.`;
+
+      renderTrialsTable(bm.id);
+    }
+
+    function renderQuadrantPlot(list) {
+      const xVals = list.map((b) => Number(b.late_stage_pct || 0));
+      const yVals = list.map((b) => Number(b.pub_growth_pct || 0));
+      const labels = list.map((b) => b.name.split("(")[0].trim());
+      const sizes = list.map((b) => Math.max(12, Math.min(28, Number(b.momentum_score || 40) / 2.6)));
+
+      const maxX = Math.max(85, ...xVals.map((v) => v + 10));
+      const minY = Math.min(-20, ...yVals.map((v) => v - 15));
+      const maxY = Math.max(120, ...yVals.map((v) => v + 25));
+      const midX = 40;
+      const midY = 50;
+
+      Plotly.newPlot("quadrantPlot", [
+        {
+          type: "scatter",
+          mode: "markers+text",
+          x: xVals,
+          y: yVals,
+          text: labels,
+          textposition: "top center",
+          textfont: { size: 10, color: "#27272a" },
+          hovertemplate: "<b>%{text}</b><br>Late-stage: %{x}%<br>Pub growth: %{y}%<extra></extra>",
+          marker: {
+            size: sizes,
+            color: list.map((b) => Number(b.momentum_score || 50)),
+            colorscale: [[0, "#a8a29e"], [0.5, "#0d9488"], [1, "#065f46"]],
+            line: { color: "#18181b", width: 1.2 },
+            opacity: 0.9,
+          },
+        },
+      ], {
+        paper_bgcolor: "#ffffff",
+        plot_bgcolor: "#ffffff",
+        font: { color: "#52525b", size: 11 },
+        margin: { l: 55, r: 25, t: 20, b: 50 },
+        xaxis: {
+          title: "Late-stage share (phase 2-4) %",
+          range: [0, maxX],
+          gridcolor: "#f5f5f4",
+          zeroline: false,
+        },
+        yaxis: {
+          title: "Publication growth (%)",
+          range: [minY, maxY],
+          gridcolor: "#f5f5f4",
+          zeroline: false,
+        },
+        shapes: [
+          { type: "line", x0: midX, x1: midX, y0: minY, y1: maxY, line: { color: "#d6d3d1", width: 1.5, dash: "dash" } },
+          { type: "line", x0: 0, x1: maxX, y0: midY, y1: midY, line: { color: "#d6d3d1", width: 1.5, dash: "dash" } },
+        ],
+        annotations: [
+          { x: 4, y: maxY - 6, text: "Emerging", showarrow: false, font: { color: "#7c3aed", size: 12, weight: 600 }, xanchor: "left" },
+          { x: maxX - 4, y: maxY - 6, text: "Leaders", showarrow: false, font: { color: "#d97706", size: 12, weight: 600 }, xanchor: "right" },
+          { x: 4, y: minY + 8, text: "Early", showarrow: false, font: { color: "#e11d48", size: 12, weight: 600 }, xanchor: "left" },
+          { x: maxX - 4, y: minY + 8, text: "Specialised", showarrow: false, font: { color: "#0d9488", size: 12, weight: 600 }, xanchor: "right" },
+        ],
+      }, { responsive: true, displayModeBar: false });
+    }
+
+    function renderAreasTable() {
+      const tbody = document.getElementById("areaTbody");
+      const resetBtn = document.getElementById("resetAreaBtn");
+      resetBtn.classList.toggle("hidden", selectedDomain === "All domains");
+
+      tbody.innerHTML = allAreas.map((a) => {
+        const active = selectedDomain === a.area;
+        return `
+          <tr data-area="${a.area}" class="area-row cursor-pointer transition ${
+            active ? "bg-emerald-50 font-medium" : "hover:bg-stone-50"
+          }">
+            <td class="py-3 px-4 text-stone-900">${a.area}</td>
+            <td class="py-3 px-4 text-stone-700 tabular-nums">${fmtNum(a.total_trials)}</td>
+            <td class="py-3 px-4 text-stone-900 font-semibold tabular-nums">${Number(a.avg_momentum || 0).toFixed(1)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".area-row").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const clicked = tr.dataset.area;
+          selectedDomain = selectedDomain === clicked ? "All domains" : clicked;
+          const list = filteredBiomarkers();
+          if (list.length) selectedBmId = list[0].id;
+          renderAll();
+        });
+      });
+    }
+
+    function renderAll() {
+      const list = filteredBiomarkers();
+      renderDomainSidebar();
+      renderKPIs(list);
+      renderRanking(list);
+      renderDetail();
+      renderQuadrantPlot(list);
+      renderAreasTable();
+    }
+
+    async function askCopilot(question) {
+      const out = document.getElementById("copilotOutput");
+      const q = (question || "").trim();
+      if (!q) return;
+      out.textContent = "Querying biomarker dataset...";
+      try {
+        const res = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q, biomarker_id: selectedBmId }),
+        });
+        const data = await res.json();
+        out.textContent = data.answer || data.detail || "No response received.";
+      } catch (err) {
+        out.textContent = `Could not reach /api/ask: ${err.message}`;
+      }
+    }
+
+    async function init() {
+      document.getElementById("resetAreaBtn").addEventListener("click", () => {
+        selectedDomain = "All domains";
+        if (allBiomarkers.length) selectedBmId = allBiomarkers[0].id;
+        renderAll();
+      });
+
+      document.querySelectorAll(".chip-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const q = btn.dataset.q;
+          document.getElementById("copilotInput").value = q;
+          askCopilot(q);
+        });
+      });
+
+      document.getElementById("copilotForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        askCopilot(document.getElementById("copilotInput").value);
+      });
+
+      try {
+        const res = await fetch("/api/overview");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        allBiomarkers = payload.biomarkers || [];
+        allAreas = payload.therapeutic_areas || [];
+        if (allBiomarkers.length) selectedBmId = allBiomarkers[0].id;
+        renderAll();
+      } catch (err) {
+        document.getElementById("detailSummary").textContent =
+          `Failed to load /api/overview (${err.message}). Make sure ingest.py, score_and_analyze.py, and uvicorn are running.`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
