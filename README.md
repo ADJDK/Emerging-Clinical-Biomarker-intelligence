@@ -2,7 +2,7 @@
 
 **Zenix Bio Hackathon 01 — Problem Statement 1: Emerging Clinical Biomarker Intelligence for Precision Medicine**
 
-An end-to-end clinical intelligence pipeline and interactive web dashboard that evaluates **14 emerging biomarker areas** across **5 therapeutic domains** using live data from **ClinicalTrials.gov API v2** and **Europe PMC**, computes a transparent **Biomarker Intelligence Index (BII)**, generates structured multi-agent assessments with **LangGraph** and **Pydantic**, and provides auditable study drill-downs and dataset-grounded Q&A.
+For this using AI. I have created a website that takes data from government APIs and connects them to my SQLite Database and using an algorithm check which ever biomarker is ready for commercial use and what state of development it is in. An end-to-end clinical intelligence pipeline and interactive web dashboard that evaluates **14 emerging biomarker areas** across **5 therapeutic domains** using live data from **ClinicalTrials.gov API v2** and **Europe PMC**, computes a transparent **Biomarker Intelligence Index (BII)**, generates structured multi-agent assessments with **LangGraph** and **Pydantic**, and provides auditable study drill-downs and dataset-grounded Q&A.
 
 ---
 
