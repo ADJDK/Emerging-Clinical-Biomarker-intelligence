@@ -37,4 +37,24 @@ An end-to-end clinical intelligence pipeline and interactive web dashboard that 
      * `risk_reviewer`: Adds sample-size caveats when sampled study counts are small (`< 25`) before persisting the report to SQLite.
 
 3. **Backend API & Interactive Dashboard (`backend/main.py` & `frontend/index.html`):**
-   * `GET /`:
+   * `GET /`: Serves the interactive web dashboard.
+   * `GET /api/overview`: Returns KPIs, ranked biomarkers, and aggregated therapeutic area metrics.
+   * `GET /api/biomarkers/{biomarker_id}/trials`: Returns sampled `NCT` records linking directly to `https://clinicaltrials.gov/study/{nct_id}`.
+   * `POST /api/ask`: Answers user questions strictly from the SQLite biomarker dataset via Groq.
+
+---
+
+## Project Structure
+
+```text
+zenixbio-intelligence/
+├── backend/
+│   ├── ingest.py              # Fetches ClinicalTrials.gov v2 & Europe PMC data into SQLite
+│   ├── score_and_analyze.py   # Computes BII scores, quadrants, and runs LangGraph agents
+│   ├── main.py                # FastAPI server exposing REST endpoints and serving the UI
+│   └── biomarkers.db          # SQLite database (generated after running ingest & analyze)
+├── frontend/
+│   └── index.html             # Interactive dashboard (filters, BII bars, quadrant plot, trials, copilot)
+├── .env.example               # Environment variable template
+├── .gitignore                 # Excludes virtual environments, caches, and secrets
+└── README.md   
